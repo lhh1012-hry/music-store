@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1726">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Music Store">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Branden's Music Store</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1726; overflow: hidden; }
+  /* CROP = 위쪽을 몇 px 잘라낼지 (Google 안내 배너가 보이면 시험 후 정함. 지금은 0) */
+  :root { --crop: 0px; }
+  #app { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top) - var(--crop)); width: 100%;
+         height: calc(100% - env(safe-area-inset-top) + var(--crop)); border: 0; }
+  #msg { display: none; font: 16px/1.6 system-ui, sans-serif; color: #ddd; max-width: 420px; margin: 18vh auto; padding: 0 20px; }
+  #msg h2 { margin: 0 0 8px; }
+  #msg p { margin: 0; color: #aaa; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Branden's Music Store"
+  allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" allowfullscreen></iframe>
+<div id="msg"><h2>초대 링크로 한 번 열어 주세요</h2><p>앱 주인에게 받은 듣기 링크를 열면 이 화면에서 바로 시작됩니다.</p></div>
+<script>
+  // 듣기용 Apps Script 주소. 초대 열쇠(?k=)는 링크에 붙어 오고, 휴대폰에도 기억해 둔다
+  // (홈 화면 앱이 열쇠 없는 주소로 열려도 다시 쓰도록).
+  var APP = 'https://script.google.com/macros/s/AKfycbzxUjqjPV8mzpk7nH1O8gjWWkQEV_1PMc6ICmIdjDXJzGPaW6SErHlEDf5_LD2BH8fSYw/exec';
+  var SAVED = 'branden-music-store-key';
+  var key = new URLSearchParams(location.search).get('k') || '';
+  try {
+    if (/^[a-f0-9]{20}$/.test(key)) localStorage.setItem(SAVED, key);
+    else key = localStorage.getItem(SAVED) || '';
+  } catch (e) {}
+  if (/^[a-f0-9]{20}$/.test(key)) document.getElementById('app').src = APP + '?k=' + key;
+  else { document.getElementById('app').style.display = 'none'; document.getElementById('msg').style.display = 'block'; }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
